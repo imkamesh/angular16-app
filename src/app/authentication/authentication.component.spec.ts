@@ -1,8 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { FormsModule } from '@angular/forms';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { NoopAnimationsModule } from '@angular/platform-browser/animations';
 
 import { AuthenticationComponent } from './authentication.component';
+import { ServiceLevelDialogComponent } from './service-level-dialog/service-level-dialog.component';
 import { MaterialModule } from '../material.module';
 
 describe('AuthenticationComponent', () => {
@@ -11,10 +12,11 @@ describe('AuthenticationComponent', () => {
 
   beforeEach(() => {
     TestBed.configureTestingModule({
-      declarations: [AuthenticationComponent],
+      declarations: [AuthenticationComponent, ServiceLevelDialogComponent],
       imports: [
         NoopAnimationsModule,
         FormsModule,
+        ReactiveFormsModule,
         MaterialModule
       ]
     });

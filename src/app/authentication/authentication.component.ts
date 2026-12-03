@@ -1,4 +1,7 @@
 import { Component } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { LEVEL_OPTIONS, LevelOption } from './authentication.constants';
+import { ServiceLevelDialogComponent } from './service-level-dialog/service-level-dialog.component';
 
 @Component({
   selector: 'app-authentication',
@@ -13,13 +16,32 @@ export class AuthenticationComponent {
     { label: 'Phone', value: '123456789' }
   ];
 
-  readonly levelOptions: string[] = ['LEVEL 0', 'LEVEL 1', 'LEVEL 2'];
-  selectedLevel = 'LEVEL 0';
+  readonly levelOptions: LevelOption[] = LEVEL_OPTIONS;
+  selectedLevel: LevelOption = this.levelOptions[0];
   levelObtained = 'NO';
   levelPercentage = '0.00%';
 
-  /** Placeholder click handler for the level details popup button. */
+  constructor(private dialog: MatDialog) {}
+
+  /** Compares LevelOption items by serviceId for mat-select matching. */
+  compareLevelOptions = (a: LevelOption | null, b: LevelOption | null): boolean =>
+    a?.serviceId === b?.serviceId;
+
+  /** Logs the selected level option on dropdown change. */
+  onLevelChange(selectedValue: LevelOption): void {
+    console.log('Selected level:', selectedValue);
+  }
+
+  /** Opens the Service/Level selection dialog and updates selectedLevel on Continue. */
   onOpenPopup(): void {
-    // Popup implementation intentionally omitted for now.
+    const dialogRef = this.dialog.open(ServiceLevelDialogComponent, {
+      width: '480px'
+    });
+
+    dialogRef.afterClosed().subscribe((result?: LevelOption) => {
+      if (result) {
+        this.selectedLevel = result;
+      }
+    });
   }
 }

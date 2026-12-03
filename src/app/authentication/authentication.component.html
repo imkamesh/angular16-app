@@ -33,11 +33,13 @@
                             Level Description
                         </span>
                         <div class="col-12 col-sm-8 d-flex align-items-center gap-2">
-                            <mat-form-field class="flex-grow-1">
+                            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="compact-select-field">
                                 <mat-label>Select Level</mat-label>
-                                <mat-select aria-labelledby="levelDescriptionLabel" [(ngModel)]="selectedLevel">
+                                <mat-select aria-labelledby="levelDescriptionLabel" [(ngModel)]="selectedLevel"
+                                    [compareWith]="compareLevelOptions"
+                                    (selectionChange)="onLevelChange($event.value)">
                                     <mat-option *ngFor="let level of levelOptions" [value]="level">
-                                        {{ level }}
+                                        {{ level.serviceId }}
                                     </mat-option>
                                 </mat-select>
                             </mat-form-field>
