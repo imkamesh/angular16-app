@@ -1,0 +1,65 @@
+<div class="container py-4">
+    <div class="row g-4">
+        <!-- Section 1: Information -->
+        <div class="col-12 col-lg-6">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="card-title mb-0">Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center" *ngFor="let field of infoFields; let last = last"
+                        [class.mb-3]="!last">
+                        <span class="col-4 col-sm-3 col-form-label fw-semibold text-secondary">
+                            {{ field.label }}
+                        </span>
+                        <div class="col-8 col-sm-9">
+                            <span class="col-form-label d-inline-block">{{ field.value }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section 2: Level Detail -->
+        <div class="col-12 col-lg-6">
+            <div class="card h-100 shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="card-title mb-0">Level Detail</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row align-items-center mb-3">
+                        <span id="levelDescriptionLabel"
+                            class="col-12 col-sm-4 col-form-label fw-semibold text-secondary">
+                            Level Description
+                        </span>
+                        <div class="col-12 col-sm-8 d-flex align-items-center gap-2">
+                            <mat-form-field class="flex-grow-1">
+                                <mat-label>Select Level</mat-label>
+                                <mat-select aria-labelledby="levelDescriptionLabel" [(ngModel)]="selectedLevel">
+                                    <mat-option *ngFor="let level of levelOptions" [value]="level">
+                                        {{ level }}
+                                    </mat-option>
+                                </mat-select>
+                            </mat-form-field>
+
+                            <button mat-mini-fab color="primary" type="button" matTooltip="Open popup"
+                                aria-label="Open level popup" (click)="onOpenPopup()">
+                                <mat-icon>open_in_new</mat-icon>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="row align-items-center">
+                        <span class="col-4 col-sm-4 col-form-label fw-semibold text-secondary">
+                            Level Obtained
+                        </span>
+                        <div class="col-8 col-sm-8 d-flex align-items-center gap-3">
+                            <span class="col-form-label d-inline-block">{{ levelObtained }}</span>
+                            <span class="col-form-label d-inline-block">{{ levelPercentage }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
