@@ -1,9 +1,9 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
-import { MatDialogRef } from '@angular/material/dialog';
-import { NoopAnimationsModule } from '@angular/platform-browser/animations';
+import { NgbActiveModal, NgbModule } from '@ng-bootstrap/ng-bootstrap';
+import { of } from 'rxjs';
+import { LEVEL_OPTIONS } from '../authentication.constants';
 
-import { MaterialModule } from '../../material.module';
 import { ServiceLevelDialogComponent } from './service-level-dialog.component';
 
 describe('ServiceLevelDialogComponent', () => {
@@ -13,8 +13,16 @@ describe('ServiceLevelDialogComponent', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
       declarations: [ServiceLevelDialogComponent],
-      imports: [NoopAnimationsModule, ReactiveFormsModule, MaterialModule],
-      providers: [{ provide: MatDialogRef, useValue: { close: jasmine.createSpy('close') } }]
+      imports: [ReactiveFormsModule, NgbModule],
+      providers: [
+        {
+          provide: NgbActiveModal,
+          useValue: {
+            close: jasmine.createSpy('close'),
+            dismiss: jasmine.createSpy('dismiss')
+          }
+        }
+      ]
     });
     fixture = TestBed.createComponent(ServiceLevelDialogComponent);
     component = fixture.componentInstance;
@@ -25,21 +33,38 @@ describe('ServiceLevelDialogComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should show error message when Continue is clicked without selections', () => {
+  it('should show error message when Continue is clicked without selecting a Service', () => {
     component.onContinue();
-    expect(component.errorMessage).toBe('Please select Service and Level.');
+    expect(component.errorMessage).toBe('Please select a Service.');
   });
 
-  it('should populate filteredLevels from selected Service and close with LevelOption', () => {
-    const dialogRef = TestBed.inject(MatDialogRef);
-    component.serviceForm.get('service')?.setValue('Service Description Level 1');
-    component.onServiceChange('Service Description Level 1');
-    expect(component.filteredLevels.length).toBe(1);
-    expect(component.filteredLevels[0].serviceId).toBe('L1');
+  it('should filter LevelOption items when typing in typeahead', (done) => {
+    component.searchService(of('Level 1')).subscribe((results) => {
+      expect(results.length).toBe(1);
+      expect(results[0].serviceId).toBe('L1');
+      done();
+    });
+  });
 
-    component.serviceForm.get('level')?.setValue(component.filteredLevels[0]);
+  it('should populate disabled Level textbox when a Service is selected and close on Continue', () => {
+    const activeModal = TestBed.inject(NgbActiveModal);
+    const levelControl = component.serviceForm.get('level');
+    expect(levelControl?.disabled).toBeTrue();
+
+    const option = LEVEL_OPTIONS[1];
+    component.serviceForm.get('service')?.setValue(option);
+    component.onServiceSelect(option);
+    expect(levelControl?.value).toBe('L1');
+    expect(component.selectedLevelOption).toBe(option);
+
     component.onContinue();
     expect(component.errorMessage).toBe('');
-    expect(dialogRef.close).toHaveBeenCalledWith(component.filteredLevels[0]);
+    expect(activeModal.close).toHaveBeenCalledWith(option);
+  });
+
+  it('should dismiss modal when Cancel is clicked', () => {
+    const activeModal = TestBed.inject(NgbActiveModal);
+    component.onCancel();
+    expect(activeModal.dismiss).toHaveBeenCalledWith('cancel');
   });
 });

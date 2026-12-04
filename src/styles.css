@@ -2,3 +2,8 @@
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+/* Ensure body-attached ngbTypeahead popups render above Bootstrap modal overlays. */
+.dialog-typeahead {
+  z-index: 1060;
+}

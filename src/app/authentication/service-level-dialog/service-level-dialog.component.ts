@@ -1,6 +1,16 @@
-import { Component } from '@angular/core';
+import { Component, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { MatDialogRef } from '@angular/material/dialog';
+import { NgbActiveModal, NgbTypeahead } from '@ng-bootstrap/ng-bootstrap';
+import {
+  Observable,
+  OperatorFunction,
+  Subject,
+  debounceTime,
+  distinctUntilChanged,
+  filter,
+  map,
+  merge
+} from 'rxjs';
 import { LEVEL_OPTIONS, LevelOption } from '../authentication.constants';
 
 @Component({
@@ -9,57 +19,98 @@ import { LEVEL_OPTIONS, LevelOption } from '../authentication.constants';
   styleUrls: ['./service-level-dialog.component.css']
 })
 export class ServiceLevelDialogComponent {
+  @ViewChild('serviceTypeaheadInstance', { static: true })
+  serviceTypeaheadInstance!: NgbTypeahead;
+
   readonly levelOptions: LevelOption[] = LEVEL_OPTIONS;
-  filteredLevels: LevelOption[] = [];
+  selectedLevelOption: LevelOption | null = null;
   errorMessage = '';
+
+  readonly focus$ = new Subject<string>();
+  readonly click$ = new Subject<string>();
 
   readonly serviceForm: FormGroup = this.fb.group({
     service: [null, Validators.required],
-    level: [null, Validators.required]
+    level: [{ value: '', disabled: true }]
   });
 
   constructor(
     private fb: FormBuilder,
-    private dialogRef: MatDialogRef<ServiceLevelDialogComponent>
+    public activeModal: NgbActiveModal
   ) {}
 
-  /** Updates available Level options when Service selection changes. */
-  onServiceChange(selectedDescription: string): void {
-    this.filteredLevels = this.levelOptions.filter(
-      (option) => option.serviceDescription === selectedDescription
+  /** Filters LEVEL_OPTIONS by serviceDescription as the user types or focuses/clicks. */
+  searchService: OperatorFunction<string, readonly LevelOption[]> = (
+    text$: Observable<string>
+  ) => {
+    const debouncedText$ = text$.pipe(
+      debounceTime(150),
+      distinctUntilChanged()
     );
-    this.serviceForm.get('level')?.reset(null);
+    const clicksWithClosedPopup$ = this.click$.pipe(
+      filter(() => !this.serviceTypeaheadInstance?.isPopupOpen())
+    );
+
+    return merge(debouncedText$, this.focus$, clicksWithClosedPopup$).pipe(
+      map((term) => {
+        const query = term.trim().toLowerCase();
+        return query === ''
+          ? this.levelOptions
+          : this.levelOptions.filter((option) =>
+              option.serviceDescription.toLowerCase().includes(query)
+            );
+      })
+    );
+  };
+
+  /** Formats a LevelOption for the typeahead suggestion list and input field. */
+  formatServiceOption = (option: LevelOption | string | null): string => {
+    if (!option) {
+      return '';
+    }
+    return typeof option === 'string' ? option : option.serviceDescription;
+  };
+
+  /** Updates selectedLevelOption and the disabled Level textbox when an item is selected. */
+  onServiceSelect(selectedOption: LevelOption): void {
+    this.selectedLevelOption = selectedOption;
+    this.serviceForm.get('level')?.setValue(selectedOption.serviceId);
     this.errorMessage = '';
   }
 
-  /** Clears the action-bar error message when Level changes. */
-  onLevelChange(): void {
+  /** Clears selectedLevelOption and Level textbox when the user edits the input text. */
+  onServiceInput(): void {
+    const currentValue = this.serviceForm.get('service')?.value;
+    if (
+      !currentValue ||
+      typeof currentValue === 'string' ||
+      currentValue.serviceDescription !== this.selectedLevelOption?.serviceDescription
+    ) {
+      this.selectedLevelOption = null;
+      this.serviceForm.get('level')?.setValue('');
+    }
     this.errorMessage = '';
   }
 
-  /** Validates selections and closes with the selected LevelOption when valid. */
+  /** Returns true when the given control is invalid and has been touched. */
+  isFieldInvalid(controlName: 'service'): boolean {
+    const control = this.serviceForm.get(controlName);
+    return !!control && control.invalid && control.touched;
+  }
+
+  /** Validates Service selection and closes the modal with the matched LevelOption. */
   onContinue(): void {
-    if (this.serviceForm.invalid) {
+    if (this.serviceForm.get('service')?.invalid || !this.selectedLevelOption) {
       this.serviceForm.markAllAsTouched();
-      const hasService = !!this.serviceForm.get('service')?.value;
-      const hasLevel = !!this.serviceForm.get('level')?.value;
-
-      if (!hasService && !hasLevel) {
-        this.errorMessage = 'Please select Service and Level.';
-      } else if (!hasService) {
-        this.errorMessage = 'Please select a Service.';
-      } else {
-        this.errorMessage = 'Please select a Level.';
-      }
+      this.errorMessage = 'Please select a Service.';
       return;
     }
 
-    const selectedLevel = this.serviceForm.get('level')?.value as LevelOption;
-    this.dialogRef.close(selectedLevel);
+    this.activeModal.close(this.selectedLevelOption);
   }
 
-  /** Closes the dialog without applying changes. */
+  /** Dismisses the modal without applying changes. */
   onCancel(): void {
-    this.dialogRef.close();
+    this.activeModal.dismiss('cancel');
   }
 }

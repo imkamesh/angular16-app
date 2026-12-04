@@ -33,18 +33,18 @@
                             Level Description
                         </span>
                         <div class="col-12 col-sm-8 d-flex align-items-center gap-2">
-                            <mat-form-field appearance="outline" subscriptSizing="dynamic" class="compact-select-field">
-                                <mat-label>Select Level</mat-label>
-                                <mat-select aria-labelledby="levelDescriptionLabel" [(ngModel)]="selectedLevel"
-                                    [compareWith]="compareLevelOptions"
-                                    (selectionChange)="onLevelChange($event.value)">
-                                    <mat-option *ngFor="let level of levelOptions" [value]="level">
-                                        {{ level.serviceId }}
-                                    </mat-option>
-                                </mat-select>
-                            </mat-form-field>
+                            <select id="levelDescriptionSelect"
+                                class="form-select form-select-sm level-select"
+                                aria-labelledby="levelDescriptionLabel"
+                                [(ngModel)]="selectedLevel"
+                                [compareWith]="compareLevelOptions"
+                                (ngModelChange)="onLevelChange($event)">
+                                <option *ngFor="let level of levelOptions" [ngValue]="level">
+                                    {{ level.serviceId }}
+                                </option>
+                            </select>
 
-                            <button mat-mini-fab color="primary" type="button" matTooltip="Open popup"
+                            <button mat-mini-fab color="primary" type="button" ngbTooltip="Open popup"
                                 aria-label="Open level popup" (click)="onOpenPopup()">
                                 <mat-icon>open_in_new</mat-icon>
                             </button>

@@ -1,45 +1,52 @@
-<h2 mat-dialog-title>Service</h2>
+<div class="modal-header">
+  <h5 class="modal-title">Service</h5>
+  <button type="button" class="btn-close" aria-label="Close" (click)="onCancel()"></button>
+</div>
 
-<mat-dialog-content [formGroup]="serviceForm" class="pt-2">
+<div class="modal-body" [formGroup]="serviceForm">
   <div class="mb-3">
-    <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic" class="w-100">
-      <mat-label>Service</mat-label>
-      <mat-select
-        formControlName="service"
-        placeholder="Select Service"
-        (selectionChange)="onServiceChange($event.value)"
-      >
-        <mat-option *ngFor="let option of levelOptions" [value]="option.serviceDescription">
-          {{ option.serviceDescription }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
+    <label for="serviceTypeahead" class="form-label fw-semibold">Service</label>
+    <input
+      id="serviceTypeahead"
+      type="text"
+      class="form-control"
+      [class.is-invalid]="isFieldInvalid('service')"
+      formControlName="service"
+      placeholder="Select Service"
+      container="body"
+      popupClass="dialog-typeahead"
+      [ngbTypeahead]="searchService"
+      [inputFormatter]="formatServiceOption"
+      [resultFormatter]="formatServiceOption"
+      [editable]="false"
+      #serviceTypeaheadInstance="ngbTypeahead"
+      (focus)="focus$.next($any($event).target.value)"
+      (click)="click$.next($any($event).target.value)"
+      (input)="onServiceInput()"
+      (selectItem)="onServiceSelect($event.item)"
+    />
   </div>
 
   <div>
-    <mat-form-field appearance="outline" floatLabel="always" subscriptSizing="dynamic" class="w-100">
-      <mat-label>Level</mat-label>
-      <mat-select
-        formControlName="level"
-        placeholder="Select Level"
-        (selectionChange)="onLevelChange()"
-      >
-        <mat-option *ngFor="let level of filteredLevels" [value]="level">
-          {{ level.serviceId }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
+    <label for="levelTextBox" class="form-label fw-semibold">Level</label>
+    <input
+      id="levelTextBox"
+      type="text"
+      class="form-control"
+      formControlName="level"
+      placeholder="Level"
+    />
   </div>
-</mat-dialog-content>
+</div>
 
-<mat-dialog-actions class="d-flex align-items-center justify-content-between gap-2 px-4 pb-3">
+<div class="modal-footer justify-content-between gap-2">
   <span class="text-danger small">{{ errorMessage }}</span>
   <div class="d-flex align-items-center gap-2 ms-auto">
-    <button mat-raised-button color="primary" type="button" (click)="onContinue()">
+    <button type="button" class="btn btn-primary" (click)="onContinue()">
       Continue
     </button>
-    <button mat-stroked-button type="button" (click)="onCancel()">
+    <button type="button" class="btn btn-outline-secondary" (click)="onCancel()">
       Cancel
     </button>
   </div>
-</mat-dialog-actions>
+</div>

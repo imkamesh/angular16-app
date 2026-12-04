@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { MatDialog } from '@angular/material/dialog';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { LEVEL_OPTIONS, LevelOption } from './authentication.constants';
 import { ServiceLevelDialogComponent } from './service-level-dialog/service-level-dialog.component';
 
@@ -21,27 +21,33 @@ export class AuthenticationComponent {
   levelObtained = 'NO';
   levelPercentage = '0.00%';
 
-  constructor(private dialog: MatDialog) {}
+  constructor(private modalService: NgbModal) {}
 
-  /** Compares LevelOption items by serviceId for mat-select matching. */
+  /** Compares LevelOption items by serviceId for select matching. */
   compareLevelOptions = (a: LevelOption | null, b: LevelOption | null): boolean =>
     a?.serviceId === b?.serviceId;
 
-  /** Logs the selected level option on dropdown change. */
+  /** Updates selectedLevel and logs the selected level option on select change. */
   onLevelChange(selectedValue: LevelOption): void {
+    this.selectedLevel = selectedValue;
     console.log('Selected level:', selectedValue);
   }
 
-  /** Opens the Service/Level selection dialog and updates selectedLevel on Continue. */
+  /** Opens the Service/Level modal and updates selectedLevel on Continue. */
   onOpenPopup(): void {
-    const dialogRef = this.dialog.open(ServiceLevelDialogComponent, {
-      width: '480px'
+    const modalRef = this.modalService.open(ServiceLevelDialogComponent, {
+      centered: true
     });
 
-    dialogRef.afterClosed().subscribe((result?: LevelOption) => {
-      if (result) {
-        this.selectedLevel = result;
+    modalRef.result.then(
+      (result?: LevelOption) => {
+        if (result) {
+          this.selectedLevel = result;
+        }
+      },
+      () => {
+        // Modal dismissed via Cancel, backdrop click, or Escape.
       }
-    });
+    );
   }
 }
